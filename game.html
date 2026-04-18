@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Life Paths</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #111;
+      color: #eee;
+      text-align: center;
+      padding: 40px;
+    }
+    #game {
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+      background: #222;
+      border-radius: 10px;
+    }
+    button {
+      display: block;
+      margin: 10px auto;
+      padding: 10px 20px;
+      background: #444;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    button:hover {
+      background: #666;
+    }
+  </style>
+</head>
+<body>
+
+<div id="game">
+  <h1>Life Paths</h1>
+  <p id="stats"></p>
+  <p id="eventText">Click start to begin your journey.</p>
+  <div id="choices"></div>
+  <button onclick="startGame()">Start Game</button>
+</div>
+
+<script>
+let stats = {
+  health: 50,
+  money: 50,
+  reputation: 50
+};
+
+let turn = 0;
+const maxTurns = 10;
+
+const events = [
+  {
+    text: "You find a wallet on the street.",
+    choices: [
+      { text: "Keep it", effect: { money: +20, reputation: -10 } },
+      { text: "Return it", effect: { money: 0, reputation: +20 } }
+    ]
+  },
+  {
+    text: "You are offered a risky job.",
+    choices: [
+      { text: "Accept", effect: { money: +30, health: -20 } },
+      { text: "Decline", effect: { reputation: +10 } }
+    ]
+  },
+  {
+    text: "You can help a stranger in need.",
+    choices: [
+      { text: "Help them", effect: { health: -10, reputation: +20 } },
+      { text: "Ignore", effect: { reputation: -5 } }
+    ]
+  },
+  {
+    text: "You have free time.",
+    choices: [
+      { text: "Work extra", effect: { money: +15, health: -5 } },
+      { text: "Relax", effect: { health: +15 } }
+    ]
+  }
+];
+
+function updateStats() {
+  document.getElementById("stats").innerText =
+    `Health: ${stats.health} | Money: ${stats.money} | Reputation: ${stats.reputation}`;
+}
+
+function startGame() {
+  turn = 0;
+  stats = { health: 50, money: 50, reputation: 50 };
+  nextEvent();
+}
+
+function nextEvent() {
+  if (turn >= maxTurns) {
+    endGame();
+    return;
+  }
+
+  turn++;
+  const event = events[Math.floor(Math.random() * events.length)];
+
+  document.getElementById("eventText").innerText = event.text;
+
+  const choicesDiv = document.getElementById("choices");
+  choicesDiv.innerHTML = "";
+
+  event.choices.forEach(choice => {
+    const btn = document.createElement("button");
+    btn.innerText = choice.text;
+    btn.onclick = () => {
+      applyEffect(choice.effect);
+      nextEvent();
+    };
+    choicesDiv.appendChild(btn);
+  });
+
+  updateStats();
+}
+
+function applyEffect(effect) {
+  for (let key in effect) {
+    stats[key] += effect[key];
+    if (stats[key] < 0) stats[key] = 0;
+    if (stats[key] > 100) stats[key] = 100;
+  }
+}
+
+function endGame() {
+  let ending = "";
+
+  if (stats.money > 70 && stats.reputation > 70) {
+    ending = "You became a respected and wealthy leader.";
+  } else if (stats.health < 30) {
+    ending = "You burned out and struggled to continue.";
+  } else if (stats.money > 80) {
+    ending = "You became rich, but at what cost?";
+  } else {
+    ending = "You lived an ordinary but balanced life.";
+  }
+
+  document.getElementById("eventText").innerText = ending;
+  document.getElementById("choices").innerHTML = "";
+}
+</script>
+
+</body>
+</html>
